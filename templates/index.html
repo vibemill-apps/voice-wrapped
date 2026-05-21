@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceMemo Wrapped</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #121212; color: #fff; font-family: 'Helvetica Neue', Arial, sans-serif; padding: 2rem; }
+        .container { max-width: 800px; margin: auto; }
+        h1 { font-size: 2.5rem; margin-bottom: 1rem; color: #1DB954; }
+        .subtitle { color: #b3b3b3; margin-bottom: 2rem; }
+        .card { background: #282828; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; transition: background 0.3s; cursor: pointer; }
+        .card:hover { background: #333; }
+        .card h2 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #1DB954; }
+        .card .meta { font-size: 0.9rem; color: #b3b3b3; margin-bottom: 0.5rem; }
+        .card .notes { color: #ddd; }
+        .card .stats { display: flex; gap: 1rem; margin-top: 0.5rem; }
+        .card .stats span { background: #333; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.8rem; }
+        .card .likes { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.5rem; }
+        .card .likes button { background: none; border: none; color: #1DB954; cursor: pointer; font-size: 1rem; }
+        .form-container { background: #282828; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem; }
+        .form-container h3 { color: #1DB954; margin-bottom: 1rem; }
+        .form-container input, .form-container textarea { width: 100%; padding: 0.5rem; margin-bottom: 0.5rem; border: none; border-radius: 4px; background: #333; color: #fff; }
+        .form-container button { background: #1DB954; color: #000; border: none; padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold; cursor: pointer; }
+        .empty { text-align: center; padding: 3rem; color: #b3b3b3; font-style: italic; }
+        a { text-decoration: none; color: inherit; display: block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>VoiceMemo Wrapped</h1>
+        <p class="subtitle">Your audio biography of 2024</p>
+        <div class="form-container">
+            <h3>Add a new voice memo</h3>
+            <form action="/add" method="POST">
+                <input type="text" name="title" placeholder="Title" required>
+                <input type="date" name="date" required>
+                <input type="text" name="location" placeholder="Location" required>
+                <textarea name="notes" placeholder="What did you say?" rows="3" required></textarea>
+                <button type="submit">Add Memo</button>
+            </form>
+        </div>
+        {% if memos %}
+            {% for memo in memos %}
+            <a href="/memo/{{ memo.id }}">
+                <div class="card">
+                    <h2>{{ memo.title }}</h2>
+                    <div class="meta">{{ memo.date }} · {{ memo.location }}</div>
+                    <div class="notes">{{ memo.notes[:100] }}{% if memo.notes|length > 100 %}...{% endif %}</div>
+                    <div class="stats">
+                        <span>{{ memo.words }} words</span>
+                        <span>{{ memo.emotion }}</span>
+                    </div>
+                    <div class="likes">
+                        <form action="/like/{{ memo.id }}" method="POST" style="display:inline;">
+                            <button type="submit">❤️</button>
+                        </form>
+                        <span>{{ memo.likes }}</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        {% else %}
+            <div class="empty">No voice memos yet. Start your audio biography!</div>
+        {% endif %}
+    </div>
+</body>
+</html>
